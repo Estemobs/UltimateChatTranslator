@@ -30,20 +30,6 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-sourceSets {
-    main {
-        java {
-            srcDirs = ['duke']
-        }
-        resources {
-            srcDirs = ['.']
-            include 'fabric.mod.json'
-            include '*.json'
-            include 'assets/**'
-        }
-    }
-}
-
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {

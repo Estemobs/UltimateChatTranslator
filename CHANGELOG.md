@@ -2,6 +2,17 @@
 
 All notable changes to Ultimate Chat Translator are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod still targets Java 21)
+- `fabric.mod.json` now declares the mod as client-only (`"environment": "client"`), so it is no longer listed as server-compatible on Modrinth
+- `renovate.json` is no longer packaged inside the jar
+- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored
+
+### Changed
+- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed
+
 ## [1.3.1] - 2026-07-27
 
 ### Fixed

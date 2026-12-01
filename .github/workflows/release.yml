@@ -58,17 +58,21 @@ jobs:
           ref: ${{ env.BRANCH }}
           fetch-depth: 0
 
-      - name: Setup Java 21
+      - name: Setup Java 21 + 25
+        # Java 25 (par defaut) pour les branches qui ont le Gradle wrapper 9.8
+        # (fabric-loom 1.19) ; Java 21 pour les anciennes branches mc-*.
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: |
+            21
+            25
 
       - name: Determine Gradle version
         run: |
           case "${{ env.MC_VER }}" in
             1.20.1) GRADLE_VER="8.8" ;;
-            1.21.1) GRADLE_VER="9.5.0" ;;
+            1.21.1) GRADLE_VER="9.8.0" ;;
             1.21.4) GRADLE_VER="8.11" ;;
             1.21.8) GRADLE_VER="8.12" ;;
             *)      GRADLE_VER="8.8" ;;
@@ -107,8 +111,14 @@ jobs:
 
       - name: Build
         run: |
+          if [ -x ./gradlew ]; then
+            GRADLE="./gradlew --no-daemon"
+          else
+            export JAVA_HOME="$JAVA_HOME_21_X64"
+            GRADLE="gradle"
+          fi
           for attempt in 1 2 3; do
-            gradle clean build && break
+            $GRADLE clean build && break
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "Build failed (attempt $attempt), retrying..."
             sleep $((attempt * 15))
