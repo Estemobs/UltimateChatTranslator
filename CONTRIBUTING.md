@@ -5,9 +5,8 @@ Thanks for wanting to contribute to Ultimate Chat Translator!
 ## Development
 
 ```bash
-./build.sh        # installs Java 21 + Gradle helper
-# or, with Java 21 + Gradle 8.8 already installed:
-gradle build
+# JDK 25+ required to run Gradle (the mod itself targets Java 21)
+./gradlew build   # or ./build.sh
 ```
 
 The built jar is placed in `build/libs/`.
