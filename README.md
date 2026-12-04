@@ -56,24 +56,21 @@ Settings are saved to `chat_language_translate.json` in your Fabric config folde
 
 ## Building from source
 
-A helper script handles installing Java 21 and Gradle for you on Arch and Debian/Ubuntu:
+The project ships the Gradle wrapper (Gradle 9.8), so no Gradle install is needed.
+You only need a **JDK 25 or newer** to run the build (fabric-loom 1.19 requirement);
+the resulting jar still targets Java 21, like Minecraft.
 
 ```bash
-chmod +x build.sh
-./build.sh
-```
-
-Or, with Java 21 and Gradle 8.8 already installed:
-
-```bash
-gradle build
+./build.sh          # checks the JDK, then runs ./gradlew build
+# or directly:
+./gradlew build
 ```
 
 The built jar is placed in `build/libs/`.
 
 ## How it works
 
-Translation is performed through Google Translate's public web endpoint — **no API key required**, no configuration needed. All translation hooks are client-side only via [Fabric](https://fabricmc.net/) and [Mixin](https://github.com/SpongePowered/Mixin); no server-side component is needed.
+Translation is performed through Google Translate's public web endpoint — **no API key required**, no configuration needed. **Privacy:** the text being translated (chat messages, sign text, menu titles) is sent to Google. All translation hooks are client-side only via [Fabric](https://fabricmc.net/) and [Mixin](https://github.com/SpongePowered/Mixin); no server-side component is needed.
 
 > **Note:** The endpoint is undocumented and best-effort — occasional rate limits or downtime are possible.
 
