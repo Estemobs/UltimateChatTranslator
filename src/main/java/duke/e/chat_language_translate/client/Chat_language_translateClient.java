@@ -1,7 +1,6 @@
 package duke.e.chat_language_translate.client;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.ClientModInitializer;
@@ -14,7 +13,7 @@ import net.minecraft.text.Style;
 import net.minecraft.client.MinecraftClient;
 
 public class Chat_language_translateClient implements ClientModInitializer {
-   public static final Map<String, String> TRANSLATION_CACHE = new ConcurrentHashMap();
+   public static final Map<String, String> TRANSLATION_CACHE = new ConcurrentHashMap<>();
 
    public void onInitializeClient() {
       ModConfig.load();
@@ -25,7 +24,7 @@ public class Chat_language_translateClient implements ClientModInitializer {
       });
 
       ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-         dispatcher.register((LiteralArgumentBuilder)ClientCommandManager.literal("clt_translate").then(ClientCommandManager.argument("cacheKey", StringArgumentType.word()).executes((context) -> {
+         dispatcher.register(ClientCommandManager.literal("clt_translate").then(ClientCommandManager.argument("cacheKey", StringArgumentType.word()).executes((context) -> {
             String cacheKey = StringArgumentType.getString(context, "cacheKey");
             String rawText = (String)TRANSLATION_CACHE.get(cacheKey);
             if (rawText == null) {
