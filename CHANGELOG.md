@@ -2,10 +2,33 @@
 
 All notable changes to Ultimate Chat Translator are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod still targets Java 21)
+- `fabric.mod.json` now declares the mod as client-only (`"environment": "client"`), so it is no longer listed as server-compatible on Modrinth
+- `renovate.json` is no longer packaged inside the jar
+- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored
+- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request
+
+### Changed
+- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed
+
+## [1.3.1] - 2026-07-27
+
+### Fixed
+- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)
+- Sign translation no longer flickers on dedicated servers
+- Several Brazilian Portuguese and Chinese translations in the settings GUI
+
+### Changed
+- Translation service now uses a more reliable Google Translate endpoint — no API key required
+- Reduced redundant re-translation calls when switching languages
+
 ## [1.3.0] - 2026-07-24
 
-- Rewrites I/O in ModConfig.java with try-with-resources.
-- Renames variables in TranslationService.java.
+- Rewrites I/O in ModConfig.java with try-with-resources
+- Renames variables in TranslationService.java
 
 ## [1.2.0] - 2026-06-28
 

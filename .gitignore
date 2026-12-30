@@ -2,9 +2,6 @@
 .gradle/
 .gradle-bin/
 build/
-gradle/
-gradlew
-gradlew.bat
 
 # IDE
 .idea/
@@ -14,12 +11,16 @@ gradlew.bat
 *.ipr
 *.class
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 
 # OS
 .DS_Store
 Thumbs.db
 
+bin/
+
 # Misc
+*.bak
 *.log
 *.tmp
 *.swp
