@@ -3,12 +3,19 @@ name: Build and Release JAR
 on:
   release:
     types: [published]
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       mc_version:
         description: 'Minecraft version (1.20.1, 1.21.1, 1.21.4, 1.21.8)'
         required: true
         default: '1.21.1'
+      version:
+        description: 'Mod version (e.g. 1.3.0)'
+        required: true
+        default: '1.3.0'
 
 permissions:
   contents: write
@@ -17,16 +24,25 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Parse MC version
-        id: parse
+      - name: Parse MC version and build tag
         run: |
-          TAG="${{ github.ref_name }}"
-          MC_VER="${TAG##*-mc}"
-          if [ "$MC_VER" = "$TAG" ]; then
-            MC_VER="1.21.1"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MC_VER="${{ inputs.mc_version }}"
+            VERSION="${{ inputs.version }}"
+            echo "TAG=v${VERSION}-mc${MC_VER}" >> $GITHUB_ENV
+          else
+            TAG="${{ github.ref_name }}"
+            MC_VER="${TAG##*-mc}"
+            if [ "$MC_VER" = "$TAG" ]; then
+              MC_VER="1.21.1"
+            fi
+            VERSION="${TAG#v}"
+            VERSION="${VERSION%%-mc*}"
+            echo "TAG=${TAG}" >> $GITHUB_ENV
           fi
           echo "MC_VER=${MC_VER}" >> $GITHUB_ENV
-          echo "MC version: ${MC_VER}"
+          echo "VERSION=${VERSION}" >> $GITHUB_ENV
+          echo "MC version: ${MC_VER}, Version: ${VERSION}"
 
       - name: Determine branch
         run: |
@@ -40,18 +56,23 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ env.BRANCH }}
+          fetch-depth: 0
 
-      - name: Setup Java 21
+      - name: Setup Java 21 + 25
+        # Java 25 (par defaut) pour les branches qui ont le Gradle wrapper 9.8
+        # (fabric-loom 1.19) ; Java 21 pour les anciennes branches mc-*.
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: |
+            21
+            25
 
       - name: Determine Gradle version
         run: |
           case "${{ env.MC_VER }}" in
             1.20.1) GRADLE_VER="8.8" ;;
-            1.21.1) GRADLE_VER="8.8" ;;
+            1.21.1) GRADLE_VER="9.8.0" ;;
             1.21.4) GRADLE_VER="8.11" ;;
             1.21.8) GRADLE_VER="8.12" ;;
             *)      GRADLE_VER="8.8" ;;
@@ -65,16 +86,39 @@ jobs:
 
       - name: Set version from tag
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          VERSION="${VERSION%%-mc*}"
           sed -i "s/^mod_version=.*/mod_version=${VERSION}/" gradle.properties
-          echo "VERSION=${VERSION}" >> $GITHUB_ENV
           echo "Version: ${VERSION}"
+
+      - name: Create tag if missing
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git rev-parse "${{ env.TAG }}" >/dev/null 2>&1; then
+            git tag -a "${{ env.TAG }}" -m "Ultimate Chat Translator v${{ env.VERSION }} (MC ${{ env.MC_VER }})"
+            echo "Created tag ${{ env.TAG }}"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: "Ultimate Chat Translator ${{ env.VERSION }} (MC ${{ env.MC_VER }})"
+          body: "See [CHANGELOG](CHANGELOG.md) for details."
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build
         run: |
+          if [ -x ./gradlew ]; then
+            GRADLE="./gradlew --no-daemon"
+          else
+            export JAVA_HOME="$JAVA_HOME_21_X64"
+            GRADLE="gradle"
+          fi
           for attempt in 1 2 3; do
-            gradle clean build && break
+            $GRADLE clean build && break
             if [ "$attempt" = 3 ]; then exit 1; fi
             echo "Build failed (attempt $attempt), retrying..."
             sleep $((attempt * 15))
@@ -83,8 +127,11 @@ jobs:
       - name: Upload artifacts to release
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          github-tag: "${{ github.ref_name }}"
+          github-tag: "${{ env.TAG }}"
           github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+          modrinth-id: "ultimatechattranslator"
+          modrinth-token: "${{ secrets.MODRINTH_TOKEN }}"
 
           name: "Ultimate Chat Translator ${{ env.VERSION }} (MC ${{ env.MC_VER }})"
           version: "${{ env.VERSION }}+mc${{ env.MC_VER }}"
