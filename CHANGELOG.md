@@ -4,8 +4,13 @@ All notable changes to Ultimate Chat Translator are documented in this file.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-30
+
 ### Fixed
-- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod still targets Java 21)
+- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them
+- Minecraft 1.21.8: opening a chest or the inventory no longer fails
+- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses
+- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)
 - `fabric.mod.json` now declares the mod as client-only (`"environment": "client"`), so it is no longer listed as server-compatible on Modrinth
 - `renovate.json` is no longer packaged inside the jar
 - Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored
