@@ -17,7 +17,7 @@
 ## Features
 
 - **Live chat translation** — incoming chat messages are translated to your chosen language as they appear.
-- **Your own messages too** — what you type is detected and shown translated, so others reading your translated chat (or you, switching servers) stay in sync.
+- **Your own messages too** — what you type is shown translated in your own chat. Other players still receive your original text.
 - **Two translation modes** — *Auto Translate* (everything is translated automatically) or *Button Mode* (a small clickable button appears next to each message, translate on demand).
 - **Sign translation** — signs placed in the world are translated automatically when you look at them.
 - **Menu & tooltip translation** — titles of chest-like menus (shops, spawn menus, etc.) and item tooltips are translated when they're not already in your language.
@@ -47,7 +47,7 @@ Open the mod's settings screen (via Mod Menu) to configure:
 | Mod Enabled | Turns all translation on/off. |
 | Mode | *Auto Translate* (automatic) or *Button Mode* (click to translate). |
 | Received msgs language | Language incoming chat messages are translated to. |
-| Sent msgs language | Language your own messages are translated to. |
+| Sent msgs language | Language your own messages are translated to, in your chat only. |
 | Debug | Prints diagnostic info to chat. |
 | In-game signs/menus | Toggles translation of signs, menu titles, and item tooltips. |
 | Settings language | Language of this settings screen itself. |

@@ -16,7 +16,7 @@ All notable changes to Ultimate Chat Translator are documented in this file.
 ## [1.3.1] - 2026-07-27
 
 ### Fixed
-- Auto-translated outgoing messages now properly show the translated text instead of the original to other players
+- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)
 - Sign translation no longer flickers on dedicated servers
 - Several Brazilian Portuguese and Chinese translations in the settings GUI
 
