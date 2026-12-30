@@ -4,16 +4,15 @@ import net.minecraft.block.entity.SignText;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.concurrent.ConcurrentHashMap;
 
 // Per-instance caching keeps returning the same object so Minecraft's own text-layout cache inside it isn't defeated every frame.
 public final class WorldTextTranslationCache {
-   private static final Map<String, String> RESOLVED = new ConcurrentHashMap<>();
-   private static final Set<String> PENDING = ConcurrentHashMap.newKeySet();
+   private static final TextTranslations TRANSLATIONS =
+         new TextTranslations(TranslationService::translateAll, () -> System.nanoTime() / 1_000_000);
 
    private static final Map<SignText, SignText> SIGN_CACHE = new WeakHashMap<>();
    private static final Map<Text, Text> TITLE_CACHE = new WeakHashMap<>();
@@ -23,8 +22,7 @@ public final class WorldTextTranslationCache {
    }
 
    public static void reset() {
-      RESOLVED.clear();
-      PENDING.clear();
+      TRANSLATIONS.reset();
       SIGN_CACHE.clear();
       TITLE_CACHE.clear();
       TOOLTIP_CACHE.clear();
@@ -40,13 +38,11 @@ public final class WorldTextTranslationCache {
       Text[] resolved = original;
       boolean allResolved = true;
 
+      List<String> lines = Arrays.stream(original).map(Text::getString).toList();
+      List<String> translations = TRANSLATIONS.get(lines, targetLang);
       for (int i = 0; i < original.length; i++) {
-         String raw = original[i].getString();
-         if (raw.isBlank()) {
-            continue;
-         }
-
-         String translated = resolveLine(raw, targetLang);
+         String raw = lines.get(i);
+         String translated = translations.get(i);
          if (translated == null) {
             allResolved = false;
             continue;
@@ -86,7 +82,7 @@ public final class WorldTextTranslationCache {
          return title;
       }
 
-      String translated = resolveLine(raw, targetLang);
+      String translated = TRANSLATIONS.get(List.of(raw), targetLang).get(0);
       if (translated == null) {
          return title;
       }
@@ -106,14 +102,12 @@ public final class WorldTextTranslationCache {
       boolean allResolved = true;
       List<Text> result = new ArrayList<>(tooltip.size());
 
-      for (Text line : tooltip) {
-         String raw = line.getString();
-         if (raw.isBlank()) {
-            result.add(line);
-            continue;
-         }
-
-         String translated = resolveLine(raw, targetLang);
+      List<String> lines = tooltip.stream().map(Text::getString).toList();
+      List<String> translations = TRANSLATIONS.get(lines, targetLang);
+      for (int i = 0; i < lines.size(); i++) {
+         Text line = tooltip.get(i);
+         String raw = lines.get(i);
+         String translated = translations.get(i);
          if (translated == null) {
             allResolved = false;
             result.add(line);
@@ -133,34 +127,5 @@ public final class WorldTextTranslationCache {
          TOOLTIP_CACHE.put(tooltip, finalResult);
       }
       return finalResult;
-   }
-
-   private static String resolveLine(String text, String targetLang) {
-      String key = targetLang + "\0" + text;
-      String cached = RESOLVED.get(key);
-      if (cached != null) {
-         return cached;
-      }
-
-      if (PENDING.add(key)) {
-         TranslationService.translate(text, targetLang).thenAccept((result) -> {
-            String resolvedText = text;
-            if (result != null && result.translatedText() != null && !result.translatedText().isBlank()) {
-               String detected = result.detectedLang() == null ? "" : result.detectedLang().split("-")[0].toLowerCase().trim();
-               String target = targetLang.split("-")[0].toLowerCase().trim();
-               if (!detected.equals(target) && !result.translatedText().equalsIgnoreCase(text)) {
-                  resolvedText = result.translatedText();
-               }
-            }
-            RESOLVED.put(key, resolvedText);
-            PENDING.remove(key);
-         }).exceptionally((error) -> {
-            RESOLVED.put(key, text);
-            PENDING.remove(key);
-            return null;
-         });
-      }
-
-      return null;
    }
 }

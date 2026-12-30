@@ -9,6 +9,7 @@ All notable changes to Ultimate Chat Translator are documented in this file.
 - `fabric.mod.json` now declares the mod as client-only (`"environment": "client"`), so it is no longer listed as server-compatible on Modrinth
 - `renovate.json` is no longer packaged inside the jar
 - Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored
+- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request
 
 ### Changed
 - Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed

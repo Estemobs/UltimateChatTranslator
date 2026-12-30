@@ -11,9 +11,13 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +32,7 @@ import org.slf4j.LoggerFactory;
 public final class TranslationService {
    private static final Logger LOGGER = LoggerFactory.getLogger("chat_language_translate");
    private static final String ENDPOINT = "https://translate.googleapis.com/translate_a/single";
+   private static final String BATCH_ENDPOINT = "https://translate.googleapis.com/translate_a/t";
    private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
@@ -45,6 +50,54 @@ public final class TranslationService {
 
    public static CompletableFuture<TranslationResult> translate(String text, String targetLang) {
       return CompletableFuture.supplyAsync(() -> translateBlocking(text, targetLang), EXECUTOR);
+   }
+
+   /**
+    * Translates several texts in one request. The language of each one is detected separately.
+    * The future fails if the request does, with a {@link RateLimitedException} for a rate limit.
+    */
+   public static CompletableFuture<List<TranslationResult>> translateAll(List<String> texts, String targetLang) {
+      return CompletableFuture.supplyAsync(() -> translateAllBlocking(texts, targetLang), EXECUTOR);
+   }
+
+   private static List<TranslationResult> translateAllBlocking(List<String> texts, String targetLang) {
+      String form = texts.stream().map(text -> "q=" + encode(text)).collect(Collectors.joining("&"));
+      HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(BATCH_ENDPOINT + "?client=gtx&sl=auto&tl=" + encode(targetLang)))
+            .timeout(TIMEOUT)
+            .header("User-Agent", "Mozilla/5.0")
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString(form))
+            .build();
+      try {
+         HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+         if (response.statusCode() == 429) {
+            throw new RateLimitedException();
+         }
+         if (response.statusCode() != 200) {
+            throw new IOException("HTTP " + response.statusCode());
+         }
+         return parseAll(response.body(), texts.size());
+      } catch (InterruptedException e) {
+         Thread.currentThread().interrupt();
+         throw new CompletionException(e);
+      } catch (IOException | RuntimeException e) {
+         logOnce(e.toString(), null);
+         throw new CompletionException(e);
+      }
+   }
+
+   /** Parses the answer to a request for several texts (visible for the tests). */
+   static List<TranslationResult> parseAll(String body, int expected) {
+      List<TranslationResult> results = new ArrayList<>(expected);
+      for (JsonElement item : JsonParser.parseString(body).getAsJsonArray()) {
+         JsonArray pair = item.getAsJsonArray();
+         results.add(new TranslationResult(pair.get(1).getAsString(), pair.get(0).getAsString().trim()));
+      }
+      if (results.size() != expected) {
+         throw new IllegalStateException(results.size() + " translations received for " + expected + " texts");
+      }
+      return results;
    }
 
    private static TranslationResult translateBlocking(String text, String targetLang) {
@@ -104,6 +157,13 @@ public final class TranslationService {
       if (!key.equals(lastLoggedError)) {
          lastLoggedError = key;
          LOGGER.warn("[Ultimate Chat Translator] Traduction impossible ({})", key, error);
+      }
+   }
+
+   /** The service asks to slow down (HTTP 429). */
+   static final class RateLimitedException extends IOException {
+      RateLimitedException() {
+         super("HTTP 429");
       }
    }
 
