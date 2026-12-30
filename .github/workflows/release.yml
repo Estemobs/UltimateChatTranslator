@@ -59,8 +59,8 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Java 21 + 25
-        # Java 25 (par defaut) pour les branches qui ont le Gradle wrapper 9.8
-        # (fabric-loom 1.19) ; Java 21 pour les anciennes branches mc-*.
+        # Java 25 (default) for the branches that have the Gradle wrapper 9.8
+        # (fabric-loom 1.19); Java 21 for the older mc-* branches.
         uses: actions/setup-java@v4
         with:
           distribution: temurin

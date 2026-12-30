@@ -22,12 +22,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Traduction via l'endpoint web public de Google Translate.
+ * Translation through the public web endpoint of Google Translate.
  *
- * <p>Les appels HTTP sont bloquants : ils tournent sur un pool dédié de threads
- * démons pour ne jamais saturer le {@code ForkJoinPool} commun utilisé par le
- * jeu. En cas d'échec, le futur se termine avec {@code null} et l'erreur est
- * journalisée (une fois par type d'erreur, pour ne pas inonder les logs).
+ * <p>HTTP calls block: they run on a dedicated pool of daemon threads, so that
+ * they never fill the common {@code ForkJoinPool} used by the game. On failure,
+ * the future completes with {@code null} and the error is logged (once per kind
+ * of error, to keep the logs readable).
  */
 public final class TranslationService {
    private static final Logger LOGGER = LoggerFactory.getLogger("chat_language_translate");
@@ -119,15 +119,15 @@ public final class TranslationService {
          Thread.currentThread().interrupt();
          return null;
       } catch (IOException e) {
-         logOnce("réseau: " + e.getClass().getSimpleName(), e);
+         logOnce("network: " + e.getClass().getSimpleName(), e);
          return null;
       } catch (RuntimeException e) {
-         logOnce("réponse inattendue: " + e.getClass().getSimpleName(), e);
+         logOnce("unexpected response: " + e.getClass().getSimpleName(), e);
          return null;
       }
    }
 
-   /** Analyse la réponse JSON de l'endpoint (visible pour les tests). */
+   /** Parses the JSON answer of the endpoint (visible for the tests). */
    static TranslationResult parse(String body) {
       JsonArray root = JsonParser.parseString(body).getAsJsonArray();
       StringBuilder translated = new StringBuilder();
@@ -156,7 +156,7 @@ public final class TranslationService {
    private static void logOnce(String key, Throwable error) {
       if (!key.equals(lastLoggedError)) {
          lastLoggedError = key;
-         LOGGER.warn("[Ultimate Chat Translator] Traduction impossible ({})", key, error);
+         LOGGER.warn("[Ultimate Chat Translator] Translation failed ({})", key, error);
       }
    }
 

@@ -62,22 +62,22 @@ public class ChatHudMixin {
             }
 
             String targetLang = ChatTranslationRules.resolveTargetLanguageCode(true);
-            sendDebug("📤 Message ENVOYÉ: " + messageContent);
-            sendDebug("Traduction vers: " + targetLang);
+            sendDebug("📤 Message SENT: " + messageContent);
+            sendDebug("Translating to: " + targetLang);
 
             String sentSpeakerPrefix = "<" + playerName + "> ";
 
             TranslationService.translate(messageContent, targetLang).thenAccept((result) -> {
                client.execute(() -> {
                   if (result != null && result.translatedText() != null && !result.translatedText().isBlank() && !result.translatedText().equalsIgnoreCase(messageContent)) {
-                     sendDebug("✅ Résultat envoyé: " + result.translatedText());
+                     sendDebug("✅ Sent result: " + result.translatedText());
                      ChatMessageDispatcher.addWithoutReprocessing(client, Text.literal(sentSpeakerPrefix + result.translatedText()));
                   } else {
                      ChatMessageDispatcher.addWithoutReprocessing(client, message);
                   }
                });
             }).exceptionally((error) -> {
-               sendDebug("❌ ERREUR envoyé: " + error.getMessage());
+               sendDebug("❌ Sent ERROR: " + error.getMessage());
                client.execute(() -> ChatMessageDispatcher.addWithoutReprocessing(client, message));
                return null;
             });
@@ -95,8 +95,8 @@ public class ChatHudMixin {
          String targetLang = ChatTranslationRules.resolveTargetLanguageCode(false);
          String speakerPrefix = ChatTranslationRules.extractSpeakerPrefix(rawText);
          String contentToTranslate = ChatTranslationRules.stripSpeakerPrefix(rawText);
-         sendDebug("📥 Message REÇU: " + rawText);
-         sendDebug("Traduction vers: " + targetLang);
+         sendDebug("📥 Message RECEIVED: " + rawText);
+         sendDebug("Translating to: " + targetLang);
 
          TranslationService.translate(contentToTranslate, targetLang).thenAccept((result) -> {
             if (result == null) {
@@ -118,10 +118,10 @@ public class ChatHudMixin {
                return;
             }
 
-            sendDebug("✅ Résultat reçu: " + translated);
+            sendDebug("✅ Received result: " + translated);
             client.execute(() -> ChatMessageDispatcher.addWithoutReprocessing(client, Text.literal(speakerPrefix + translated)));
          }).exceptionally((error) -> {
-            sendDebug("❌ ERREUR reçu: " + error.getMessage());
+            sendDebug("❌ Received ERROR: " + error.getMessage());
             return null;
          });
       } catch (Exception e) {

@@ -18,8 +18,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 25
-        # fabric-loom 1.19 exige Gradle >= 9.8 et un JVM >= 25 pour Gradle ;
-        # le mod reste compile en Java 21 (options.release = 21).
+        # fabric-loom 1.19 needs Gradle >= 9.8 and a JVM >= 25 for Gradle;
+        # the mod is still compiled for Java 21 (options.release = 21).
         uses: actions/setup-java@v4
         with:
           distribution: temurin

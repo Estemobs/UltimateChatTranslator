@@ -20,7 +20,7 @@ public class Chat_language_translateClient implements ClientModInitializer {
 
       MinecraftClient.getInstance().execute(() -> {
          MinecraftClient client = MinecraftClient.getInstance();
-         ChatMessageDispatcher.addWithoutReprocessing(client, Text.literal("✓ Ultimate Chat Translator chargé!"));
+         ChatMessageDispatcher.addWithoutReprocessing(client, Text.literal("✓ Ultimate Chat Translator loaded!"));
       });
 
       ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
