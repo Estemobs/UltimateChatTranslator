@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/chat_language_translate/icon.png" width="96" height="96" alt="Ultimate Chat Translator icon" />
+<img src="src/main/resources/assets/chat_language_translate/icon.png" width="96" height="96" alt="Ultimate Chat Translator icon" />
 
 # Ultimate Chat Translator
 
