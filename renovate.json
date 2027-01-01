@@ -8,11 +8,11 @@
   ],
   "packageRules": [
     {
-      "description": "Mod Menu 18+ targets newer Minecraft versions; stay on the 17.x line for MC 1.21.1",
+      "description": "Mod Menu 11.x is the line for Minecraft 1.21.1",
       "matchPackageNames": [
         "com.terraformersmc:modmenu"
       ],
-      "allowedVersions": "<18"
+      "allowedVersions": "<12"
     }
   ]
 }
