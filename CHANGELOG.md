@@ -4,6 +4,8 @@ All notable changes to Ultimate Chat Translator are documented in this file.
 
 ## [Unreleased]
 
+## [1.3.3] - 2027-01-01
+
 ### Fixed
 - Chat messages are translated again: Google refused the address used for the chat (HTTP 429), so chat now uses the same one as signs and menus
 
