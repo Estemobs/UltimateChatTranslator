@@ -34,6 +34,10 @@
 
 ![Two columns. Left, the original: signs in French, Spanish and German and a shop menu in Spanish. Right, with the mod set to English: the same signs and menu in English.](docs/images/signs-and-menus.webp)
 
+**Settings**, through Mod Menu: the languages for received and sent messages, and the language of the menu itself (11 available)
+
+![The settings screen twice: in English on the left, in French on the right, after a click on the settings language button.](docs/images/settings.webp)
+
 ## Requirements
 
 - Minecraft **1.20.1**, **1.21.1**, **1.21.4**, or **1.21.8**
