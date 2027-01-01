@@ -20,6 +20,11 @@ on:
 permissions:
   contents: write
 
+# GitHub can start two runs for one tag when several tags are pushed together:
+# they wait for each other, and the second one stops at the Modrinth check.
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && format('v{0}-mc{1}', inputs.version, inputs.mc_version) || github.ref_name }}
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
@@ -43,6 +48,14 @@ jobs:
           echo "MC_VER=${MC_VER}" >> $GITHUB_ENV
           echo "VERSION=${VERSION}" >> $GITHUB_ENV
           echo "MC version: ${MC_VER}, Version: ${VERSION}"
+
+      - name: Stop if this version is already on Modrinth
+        run: |
+          versions=$(curl -sSf --retry 3 "https://api.modrinth.com/v2/project/ultimatechattranslator/version")
+          if jq -e --arg v "${VERSION}+mc${MC_VER}" 'any(.[]; .version_number == $v)' <<<"$versions" >/dev/null; then
+            echo "::error::${VERSION}+mc${MC_VER} is already on Modrinth"
+            exit 1
+          fi
 
       - name: Determine branch
         run: |
