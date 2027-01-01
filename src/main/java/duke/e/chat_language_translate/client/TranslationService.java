@@ -22,17 +22,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Traduction via l'endpoint web public de Google Translate.
+ * Translation through the public web endpoint of Google Translate.
  *
- * <p>Les appels HTTP sont bloquants : ils tournent sur un pool dédié de threads
- * démons pour ne jamais saturer le {@code ForkJoinPool} commun utilisé par le
- * jeu. En cas d'échec, le futur se termine avec {@code null} et l'erreur est
- * journalisée (une fois par type d'erreur, pour ne pas inonder les logs).
+ * <p>HTTP calls block: they run on a dedicated pool of daemon threads, so that
+ * they never fill the common {@code ForkJoinPool} used by the game. On failure,
+ * the future completes with {@code null} and the error is logged (once per kind
+ * of error, to keep the logs readable).
  */
 public final class TranslationService {
    private static final Logger LOGGER = LoggerFactory.getLogger("chat_language_translate");
-   private static final String ENDPOINT = "https://translate.googleapis.com/translate_a/single";
-   private static final String BATCH_ENDPOINT = "https://translate.googleapis.com/translate_a/t";
+   // Not "translate_a/single": Google answers HTTP 429 there to the HTTP/2 requests of the Java client.
+   private static final String ENDPOINT = "https://translate.googleapis.com/translate_a/t";
    private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
    private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
@@ -63,7 +63,7 @@ public final class TranslationService {
    private static List<TranslationResult> translateAllBlocking(List<String> texts, String targetLang) {
       String form = texts.stream().map(text -> "q=" + encode(text)).collect(Collectors.joining("&"));
       HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(BATCH_ENDPOINT + "?client=gtx&sl=auto&tl=" + encode(targetLang)))
+            .uri(URI.create(ENDPOINT + "?client=gtx&sl=auto&tl=" + encode(targetLang)))
             .timeout(TIMEOUT)
             .header("User-Agent", "Mozilla/5.0")
             .header("Content-Type", "application/x-www-form-urlencoded")
@@ -101,52 +101,11 @@ public final class TranslationService {
    }
 
    private static TranslationResult translateBlocking(String text, String targetLang) {
-      String url = ENDPOINT + "?client=gtx&sl=auto&tl=" + encode(targetLang) + "&dt=t&dt=ld&q=" + encode(text);
-      HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(url))
-            .timeout(TIMEOUT)
-            .header("User-Agent", "Mozilla/5.0")
-            .GET()
-            .build();
       try {
-         HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
-         if (response.statusCode() != 200) {
-            logOnce("HTTP " + response.statusCode(), null);
-            return null;
-         }
-         return parse(response.body());
-      } catch (InterruptedException e) {
-         Thread.currentThread().interrupt();
-         return null;
-      } catch (IOException e) {
-         logOnce("réseau: " + e.getClass().getSimpleName(), e);
-         return null;
-      } catch (RuntimeException e) {
-         logOnce("réponse inattendue: " + e.getClass().getSimpleName(), e);
-         return null;
+         return translateAllBlocking(List.of(text), targetLang).get(0);
+      } catch (CompletionException e) {
+         return null; // already logged
       }
-   }
-
-   /** Analyse la réponse JSON de l'endpoint (visible pour les tests). */
-   static TranslationResult parse(String body) {
-      JsonArray root = JsonParser.parseString(body).getAsJsonArray();
-      StringBuilder translated = new StringBuilder();
-      JsonElement first = root.get(0);
-      if (first != null && first.isJsonArray()) {
-         for (JsonElement sentence : first.getAsJsonArray()) {
-            if (sentence.isJsonArray() && !sentence.getAsJsonArray().isEmpty()) {
-               JsonElement segment = sentence.getAsJsonArray().get(0);
-               if (segment != null && segment.isJsonPrimitive()) {
-                  translated.append(segment.getAsString());
-               }
-            }
-         }
-      }
-      String detectedLang = "unknown";
-      if (root.size() > 2 && root.get(2).isJsonPrimitive()) {
-         detectedLang = root.get(2).getAsString();
-      }
-      return new TranslationResult(detectedLang, translated.toString().trim());
    }
 
    private static String encode(String value) {
@@ -156,7 +115,7 @@ public final class TranslationService {
    private static void logOnce(String key, Throwable error) {
       if (!key.equals(lastLoggedError)) {
          lastLoggedError = key;
-         LOGGER.warn("[Ultimate Chat Translator] Traduction impossible ({})", key, error);
+         LOGGER.warn("[Ultimate Chat Translator] Translation failed ({})", key, error);
       }
    }
 
