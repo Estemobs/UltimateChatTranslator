@@ -24,6 +24,16 @@
 - **Localized settings screen** — the mod's own settings menu can be displayed in any of the 11 supported languages, independently of which languages you translate to/from.
 - **Mod Menu integration** — every setting is one click away if you have [Mod Menu](https://modrinth.com/mod/modmenu) installed.
 
+## Screenshots
+
+**Chat, in Button Mode**: click `[Translate]` and the translation appears below.
+
+![Minecraft chat with three messages in French, Spanish and German, each followed by a [Translate] button, and their English translations below.](docs/images/chat.webp)
+
+**Signs, menus and item tooltips**
+
+![Two columns. Left, the original: signs in French, Spanish and German and a shop menu in Spanish. Right, with the mod set to English: the same signs and menu in English.](docs/images/signs-and-menus.webp)
+
 ## Requirements
 
 - Minecraft **1.20.1**, **1.21.1**, **1.21.4**, or **1.21.8**
