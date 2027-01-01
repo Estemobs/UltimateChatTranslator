@@ -1,0 +1,26 @@
+name: Update the Modrinth gallery
+
+# Sends the README screenshots to the gallery of the Modrinth page.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/images/**'
+      - '.github/scripts/modrinth-gallery.sh'
+      - '.github/workflows/modrinth-gallery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: modrinth-gallery
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/modrinth-gallery.sh
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
